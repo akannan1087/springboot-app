@@ -42,8 +42,8 @@ stages:
         command: 'buildAndPush'
         containerRegistry: '$(acrServiceConnection)'
         repository: '$(imageRepository)'
-        Dockerfile: '$(Build.SourcesDirectory)/MyAwesomeApp/Dockerfile'
-        buildContext: '$(Build.SourcesDirectory)/MyAwesomeApp'
+        Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+        buildContext: '$(Build.SourcesDirectory)'
         tags: |
           $(tag)
 

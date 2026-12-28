@@ -1,55 +1,93 @@
 <!DOCTYPE HTML>
 <html>
 <head>
-      <title>My Awesome Spring Boot App</title>
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.4/angular.min.js"></script>
-      <script src="/js/controller.js"></script>
-      <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
-      
+    <title>My Awesome Spring Boot App</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.4/angular.min.js"></script>
+    <script src="/js/controller.js"></script>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
 </head>
+
 <body>
- 
+
 <div class="container" ng-app="app">
- 
-    <h3 style="color:blue"> My Awesome Spring Boot App Running on Kubernetes Cluster </h3>
-    
+
+    <h3 style="color:blue">
+        My Awesome Spring Boot App Running on Kubernetes Cluster
+    </h3>
+
     <div ng-controller="postcontroller">
-        <form class="form-horizontal" name="customerForm" ng-submit="submitForm()">
+
+        <form class="form-horizontal" name="customerForm"
+              ng-submit="$event.preventDefault(); submitForm()">
+
             <div class="form-group">
-                <label class="control-label col-sm-2" for="firstnameID">First Name:</label>
+                <label class="control-label col-sm-2" for="firstnameID">
+                    First Name:
+                </label>
+
                 <div class="col-sm-5">
-                    <input type="text" class="form-control" name="firstname" id="firstnameID"
-                        placeholder="Enter FirstName" ng-model="firstname"/>
+                    <input type="text" class="form-control"
+                           name="firstname" id="firstnameID"
+                           placeholder="Enter FirstName"
+                           ng-model="firstname" required="required" />
                 </div>
             </div>
+
             <div class="form-group">
-                <label class="control-label col-sm-2" for="lastnameID">Last Name:</label>
+                <label class="control-label col-sm-2" for="lastnameID">
+                    Last Name:
+                </label>
+
                 <div class="col-sm-5">
-                    <input type="text" class="form-control" name="lastname" id="lastnameID"
-                        placeholder="Enter LastName" ng-model="lastname"/>
+                    <input type="text" class="form-control"
+                           name="lastname" id="lastnameID"
+                           placeholder="Enter LastName"
+                           ng-model="lastname" required="required" />
                 </div>
             </div>
+
             <div class="form-group">
                 <div class="col-sm-offset-2 col-sm-10">
-                    <button type="submit" class="btn btn-default" id="submit">Submit</button>
+
+                    <button type="submit" class="btn btn-default"
+                            id="submit" ng-disabled="submitting">
+                        Submit
+                    </button>
+
                 </div>
             </div>
+
         </form>
- 
+
         <div class="col-sm-offset-2 col-sm-10">
-            <p>{{postResultMessage}}</p>
+            <p role="status">{{postResultMessage}}</p>
         </div>
+
     </div>
-    
-    <div class="col-sm-offset-2 col-sm-10" ng-controller="getcontroller">
-        <button id="getAllCustomersId" type="button" class="btn btn-primary" ng-click="getfunction()">Get All Customers!</button>
+
+    <div class="col-sm-offset-2 col-sm-10"
+         ng-controller="getcontroller">
+
+        <button id="getAllCustomersId" type="button"
+                class="btn btn-primary" ng-click="getfunction()">
+            Get All Customers!
+        </button>
+
+        <p role="status">{{getResultMessage}}</p>
+
         <ul>
-            <li ng-repeat="cust in response">{{cust.firstname + " " + cust.lastname}}</li>
+            <li ng-repeat="cust in response">
+                {{cust.firstname + " " + cust.lastname}}
+            </li>
         </ul>
+
     </div>
-    
+
 </div>
+
 </body>
 </html>

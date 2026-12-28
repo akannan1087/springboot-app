@@ -1,47 +1,82 @@
-# Docker
-# Build a Docker image
-# https://docs.microsoft.com/azure/devops/pipelines/languages/docker
-
 trigger:
 - main
 
-resources:
-- repo: self
+pool:
+  vmImage: 'ubuntu-latest'
 
 variables:
+  acrServiceConnection: 'my-acr-conn'
+  azureServiceConnection: 'my-aks-arm-conn'
+  containerRegistry: 'myacrrepo54321.azurecr.io'
+  imageRepository: 'akannan1087/springboot-app'
+  resourceGroup: 'myResourceGroup'
+  aksCluster: 'myAKSCluster'
   tag: '$(Build.BuildId)'
 
 stages:
+
+# Stage 1 - Build and Push Docker Image
 - stage: Build
-  displayName: Build image
+  displayName: Build and Push to ACR
+
   jobs:
   - job: Build
-    displayName: Build
-    pool:
-      vmImage: ubuntu-latest
+    displayName: Maven and Docker Build
+
     steps:
+
     - task: Maven@4
+      displayName: Build Spring Boot JAR using Java 21
       inputs:
-        mavenPomFile: 'pom.xml'
-        goals: 'install'
+        mavenPomFile: 'MyAwesomeApp/pom.xml'
+        goals: 'clean package'
+        javaHomeOption: 'JDKVersion'
+        jdkVersionOption: '1.21'
+        jdkArchitectureOption: 'x64'
         publishJUnitResults: true
         testResultsFiles: '**/surefire-reports/TEST-*.xml'
-        javaHomeOption: 'JDKVersion'
-        mavenVersionOption: 'Default'
-        mavenAuthenticateFeed: false
-        effectivePomSkip: false
-        sonarQubeRunAnalysis: false
+
     - task: Docker@2
-      displayName: Build an image
+      displayName: Build and Push Docker Image
       inputs:
-        command: build
-        dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
-        repository: $(imageName)
+        command: 'buildAndPush'
+        containerRegistry: '$(acrServiceConnection)'
+        repository: '$(imageRepository)'
+        Dockerfile: '$(Build.SourcesDirectory)/MyAwesomeApp/Dockerfile'
+        buildContext: '$(Build.SourcesDirectory)/MyAwesomeApp'
         tags: |
           $(tag)
-    - task: ArtifactoryDocker@1
+
+    - publish: $(Build.SourcesDirectory)/aks-deploy-from-acr.yaml
+      artifact: manifests
+      displayName: Publish Kubernetes Manifest
+
+# Stage 2 - Deploy to AKS
+- stage: Deploy
+  displayName: Deploy Application to AKS
+  dependsOn: Build
+  condition: succeeded()
+
+  jobs:
+  - job: Deploy
+    displayName: Kubernetes Deployment
+
+    steps:
+
+    - download: current
+      artifact: manifests
+
+    - task: KubernetesManifest@1
+      displayName: Deploy Spring Boot to AKS
       inputs:
-        command: 'push'
-        artifactoryService: 'Art_SVC_conn'
-        targetRepo: 'docker-local'
-        imageName: '$(imageName):$(tag)'
+        action: 'deploy'
+        connectionType: 'azureResourceManager'
+        azureSubscriptionConnection: '$(azureServiceConnection)'
+        azureResourceGroup: '$(resourceGroup)'
+        kubernetesCluster: '$(aksCluster)'
+        namespace: 'default'
+        manifests: |
+          $(Pipeline.Workspace)/manifests/aks-deploy-from-acr.yaml
+        containers: |
+          $(containerRegistry)/$(imageRepository):$(tag)
+        rolloutStatusTimeout: '300'

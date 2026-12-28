@@ -28,7 +28,7 @@ stages:
     - task: Maven@4
       displayName: Build Spring Boot JAR using Java 21
       inputs:
-        mavenPomFile: 'MyAwesomeApp/pom.xml'
+        mavenPomFile: 'pom.xml'
         goals: 'clean package'
         javaHomeOption: 'JDKVersion'
         jdkVersionOption: '1.21'

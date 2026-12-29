@@ -5,8 +5,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  acrServiceConnection: 'my-acr-conn'
-  azureServiceConnection: 'my-aks-arm-conn'
+  acrServiceConnection: 'my-acr-dec-26-conn'
+  azureServiceConnection: 'my-aks-svc-conn-dec-26'
   containerRegistry: 'myacrrepo54321.azurecr.io'
   imageRepository: 'akannan1087/springboot-app'
   resourceGroup: 'myResourceGroup'
